@@ -1,6 +1,5 @@
 package no.novari.flyt.side.gateway.instance.mapping
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import no.novari.flyt.gateway.instance.model.File
 import no.novari.flyt.side.gateway.instance.ImportantInformation
 import no.novari.flyt.side.gateway.instance.Marker
@@ -15,11 +14,18 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.springframework.http.MediaType
+import tools.jackson.databind.MapperFeature
+import tools.jackson.databind.json.JsonMapper
 import java.util.UUID
 
 class SideMappingServiceTest {
     private val service = SideMappingService()
-    private val objectMapper = ObjectMapper().findAndRegisterModules()
+    private val objectMapper =
+        JsonMapper
+            .builder()
+            .findAndAddModules()
+            .disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
+            .build()
 
     @Test
     fun `maps side instance with collections and main document`() {
@@ -263,6 +269,33 @@ class SideMappingServiceTest {
                 "navn" to "Havard Hilding",
             ),
             visitUserObjects.single().valuePerKey,
+        )
+    }
+
+    // The string Jackson 2 wrote before Spring Boot 4: declaration order, and null fields included.
+    @Test
+    fun `serializes notes in the same JSON as before Jackson 3`() {
+        val user = UserSummary()
+        val note =
+            Note(
+                id = 1,
+                date = "2026-01-01",
+                title = "t",
+                type = "x",
+                roles = listOf("a"),
+                content = listOf(NoteContent("l", "txt")),
+                updates = listOf(NoteUpdate("d", "c", user)),
+                responsible = listOf(user),
+                createdBy = user,
+            )
+
+        assertEquals(
+            """{"id":1,"dato":"2026-01-01","frist":null,"tittel":"t","type":"x","roller":["a"],""" +
+                """"oppdateringsfrekvens":null,"innhold":[{"verdi":"l","innhold":"txt"}],"slettetDato":null,""" +
+                """"redigertDato":null,"oppdateringer":[{"dato":"d","innhold":"c","oppdatertAv":""" +
+                """{"brukernavn":null,"navn":null}}],"ansvarlige":[{"brukernavn":null,"navn":null}],""" +
+                """"redigertAv":null,"opprettetAv":{"brukernavn":null,"navn":null},"avsluttet":null}""",
+            objectMapper.writeValueAsString(note),
         )
     }
 }

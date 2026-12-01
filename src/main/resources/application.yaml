@@ -1,10 +1,6 @@
 fint:
     application-id: fint-flyt-side-gateway
 
-logging:
-    level:
-        no.novari.flyt.webresourceserver: DEBUG
-
 server:
     error:
         include-message: always
@@ -17,7 +13,7 @@ spring:
         - flyt-authorization-client
         - flyt-kafka
         - flyt-logging
-        - flyt-web-resource-server
+        - flyt-security
 
     output:
         ansi:

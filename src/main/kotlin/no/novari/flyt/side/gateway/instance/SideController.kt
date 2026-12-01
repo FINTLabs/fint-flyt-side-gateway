@@ -1,10 +1,9 @@
 package no.novari.flyt.side.gateway.instance
 
 import no.novari.flyt.gateway.instance.InstanceProcessor
-import no.novari.flyt.webresourceserver.UrlPaths.EXTERNAL_API
+import no.novari.flyt.security.UrlPaths.EXTERNAL_API
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -21,11 +20,10 @@ class SideController(
 ) {
     @GetMapping("{sourceApplicationInstanceId}/status")
     fun getCaseStatus(
-        authentication: Authentication,
         @PathVariable sourceApplicationInstanceId: String,
     ): ResponseEntity<CaseStatus> =
         caseStatusService
-            .getCaseStatus(authentication, sourceApplicationInstanceId)
+            .getCaseStatus(sourceApplicationInstanceId)
             ?.let { ResponseEntity.ok(it) }
             ?: throw ResponseStatusException(
                 HttpStatus.NOT_FOUND,
@@ -35,9 +33,5 @@ class SideController(
     @PostMapping
     fun createSideInstance(
         @RequestBody sideInstance: SideInstance,
-        authentication: Authentication,
-    ): ResponseEntity<Void> {
-        return sideProcessor
-            .processInstance(authentication, sideInstance)
-    }
+    ): ResponseEntity<Void> = sideProcessor.processInstance(sideInstance)
 }
