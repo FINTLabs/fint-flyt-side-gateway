@@ -14,18 +14,10 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.springframework.http.MediaType
-import tools.jackson.databind.MapperFeature
-import tools.jackson.databind.json.JsonMapper
 import java.util.UUID
 
 class SideMappingServiceTest {
     private val service = SideMappingService()
-    private val objectMapper =
-        JsonMapper
-            .builder()
-            .findAndAddModules()
-            .disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
-            .build()
 
     @Test
     fun `maps side instance with collections and main document`() {
@@ -57,7 +49,7 @@ class SideMappingServiceTest {
                             updatedBy = UserSummary(username = "editor", name = "Editor"),
                         ),
                     ),
-                responsible = listOf(UserSummary(username = "ansvarlig", name = "Ansvarlig")),
+                responsible = listOf(UserSummary(username = "ansvarlig", name = null)),
                 editedBy = UserSummary(username = "editor", name = "Editor"),
                 createdBy = UserSummary(username = "havhil", name = "Havard Hilding"),
                 closed = null,
@@ -159,12 +151,15 @@ class SideMappingServiceTest {
                 "frist" to "",
                 "tittel" to "test",
                 "type" to "elev-notat",
-                "roller" to objectMapper.writeValueAsString(listOf("elevtjenesten", "kontaktlarer")),
+                // The JSON strings Jackson 2 wrote before Spring Boot 4, including null fields. They end up in the archive.
+                "roller" to """["elevtjenesten","kontaktlarer"]""",
                 "oppdateringsfrekvens" to "",
                 "slettetDato" to "",
                 "redigertDato" to "2025-08-07T10:00:00.000Z",
-                "oppdateringer" to objectMapper.writeValueAsString(note.updates),
-                "ansvarlige" to objectMapper.writeValueAsString(note.responsible),
+                "oppdateringer" to
+                    """[{"dato":"2025-08-07T10:00:00.000Z","innhold":"oppdatert",""" +
+                    """"oppdatertAv":{"brukernavn":"editor","navn":"Editor"}}]""",
+                "ansvarlige" to """[{"brukernavn":"ansvarlig","navn":null}]""",
                 "avsluttet" to "",
             ),
             noteObject.valuePerKey,
@@ -256,7 +251,7 @@ class SideMappingServiceTest {
             mapOf(
                 "id" to "13026",
                 "dato" to "2025-08-06T00:41:43.000Z",
-                "tilganger" to objectMapper.writeValueAsString(listOf("larer", "administrator")),
+                "tilganger" to """["larer","administrator"]""",
             ),
             visitLogObject.valuePerKey,
         )
@@ -269,33 +264,6 @@ class SideMappingServiceTest {
                 "navn" to "Havard Hilding",
             ),
             visitUserObjects.single().valuePerKey,
-        )
-    }
-
-    // The string Jackson 2 wrote before Spring Boot 4: declaration order, and null fields included.
-    @Test
-    fun `serializes notes in the same JSON as before Jackson 3`() {
-        val user = UserSummary()
-        val note =
-            Note(
-                id = 1,
-                date = "2026-01-01",
-                title = "t",
-                type = "x",
-                roles = listOf("a"),
-                content = listOf(NoteContent("l", "txt")),
-                updates = listOf(NoteUpdate("d", "c", user)),
-                responsible = listOf(user),
-                createdBy = user,
-            )
-
-        assertEquals(
-            """{"id":1,"dato":"2026-01-01","frist":null,"tittel":"t","type":"x","roller":["a"],""" +
-                """"oppdateringsfrekvens":null,"innhold":[{"verdi":"l","innhold":"txt"}],"slettetDato":null,""" +
-                """"redigertDato":null,"oppdateringer":[{"dato":"d","innhold":"c","oppdatertAv":""" +
-                """{"brukernavn":null,"navn":null}}],"ansvarlige":[{"brukernavn":null,"navn":null}],""" +
-                """"redigertAv":null,"opprettetAv":{"brukernavn":null,"navn":null},"avsluttet":null}""",
-            objectMapper.writeValueAsString(note),
         )
     }
 }
