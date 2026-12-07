@@ -1,6 +1,5 @@
 package no.novari.flyt.side.gateway.instance.mapping
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import no.novari.flyt.gateway.instance.InstanceMapper
 import no.novari.flyt.gateway.instance.model.File
 import no.novari.flyt.gateway.instance.model.instance.InstanceObject
@@ -15,11 +14,19 @@ import no.novari.flyt.side.gateway.instance.VisitLogEntry
 import org.springframework.http.MediaType
 import org.springframework.http.MediaTypeFactory
 import org.springframework.stereotype.Service
+import tools.jackson.databind.MapperFeature
+import tools.jackson.databind.json.JsonMapper
 import java.util.UUID
 
 @Service
 class SideMappingService : InstanceMapper<SideInstance> {
-    private val objectMapper = ObjectMapper().findAndRegisterModules()
+    // Declaration order, as Jackson 2 wrote it: the strings end up in the archive, and Jackson 3 sorts by name.
+    private val jsonMapper =
+        JsonMapper
+            .builder()
+            .findAndAddModules()
+            .disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
+            .build()
 
     override fun map(
         sourceApplicationId: Long,
@@ -231,6 +238,6 @@ class SideMappingService : InstanceMapper<SideInstance> {
     }
 
     private fun serialize(value: Any): String {
-        return objectMapper.writeValueAsString(value)
+        return jsonMapper.writeValueAsString(value)
     }
 }

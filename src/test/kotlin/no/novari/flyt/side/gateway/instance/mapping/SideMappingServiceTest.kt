@@ -1,6 +1,5 @@
 package no.novari.flyt.side.gateway.instance.mapping
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import no.novari.flyt.gateway.instance.model.File
 import no.novari.flyt.side.gateway.instance.ImportantInformation
 import no.novari.flyt.side.gateway.instance.Marker
@@ -19,7 +18,6 @@ import java.util.UUID
 
 class SideMappingServiceTest {
     private val service = SideMappingService()
-    private val objectMapper = ObjectMapper().findAndRegisterModules()
 
     @Test
     fun `maps side instance with collections and main document`() {
@@ -51,7 +49,7 @@ class SideMappingServiceTest {
                             updatedBy = UserSummary(username = "editor", name = "Editor"),
                         ),
                     ),
-                responsible = listOf(UserSummary(username = "ansvarlig", name = "Ansvarlig")),
+                responsible = listOf(UserSummary(username = "ansvarlig", name = null)),
                 editedBy = UserSummary(username = "editor", name = "Editor"),
                 createdBy = UserSummary(username = "havhil", name = "Havard Hilding"),
                 closed = null,
@@ -153,12 +151,15 @@ class SideMappingServiceTest {
                 "frist" to "",
                 "tittel" to "test",
                 "type" to "elev-notat",
-                "roller" to objectMapper.writeValueAsString(listOf("elevtjenesten", "kontaktlarer")),
+                // The JSON strings Jackson 2 wrote before Spring Boot 4, including null fields. They end up in the archive.
+                "roller" to """["elevtjenesten","kontaktlarer"]""",
                 "oppdateringsfrekvens" to "",
                 "slettetDato" to "",
                 "redigertDato" to "2025-08-07T10:00:00.000Z",
-                "oppdateringer" to objectMapper.writeValueAsString(note.updates),
-                "ansvarlige" to objectMapper.writeValueAsString(note.responsible),
+                "oppdateringer" to
+                    """[{"dato":"2025-08-07T10:00:00.000Z","innhold":"oppdatert",""" +
+                    """"oppdatertAv":{"brukernavn":"editor","navn":"Editor"}}]""",
+                "ansvarlige" to """[{"brukernavn":"ansvarlig","navn":null}]""",
                 "avsluttet" to "",
             ),
             noteObject.valuePerKey,
@@ -250,7 +251,7 @@ class SideMappingServiceTest {
             mapOf(
                 "id" to "13026",
                 "dato" to "2025-08-06T00:41:43.000Z",
-                "tilganger" to objectMapper.writeValueAsString(listOf("larer", "administrator")),
+                "tilganger" to """["larer","administrator"]""",
             ),
             visitLogObject.valuePerKey,
         )
