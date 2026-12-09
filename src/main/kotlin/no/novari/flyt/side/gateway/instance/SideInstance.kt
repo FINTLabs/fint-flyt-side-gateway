@@ -9,20 +9,20 @@ import io.swagger.v3.oas.annotations.media.Schema
 data class SideInstance(
     @field:Schema(
         description = "SiDE instance id. Used as source application instance id in Flyt.",
-        example = "19643037",
+        example = "12345678",
     )
     @JsonProperty("instans_id")
     val instanceId: String,
     @field:Schema(description = "Student record id in SiDE.", example = "20127")
     @JsonProperty("id")
     val id: Long,
-    @field:Schema(description = "Student number.", example = "19643037")
+    @field:Schema(description = "Student number.", example = "12345678")
     @JsonProperty("elevnummer")
     val studentNumber: String,
-    @field:Schema(description = "National identity number (fødselsnummer).", example = "09070647602")
+    @field:Schema(description = "National identity number (fødselsnummer).")
     @JsonProperty("fodselsnummer")
     val nationalId: String,
-    @field:Schema(description = "Feide id.", example = "elenor12")
+    @field:Schema(description = "Feide id.", example = "elev.normann")
     @JsonProperty("feideId")
     val feideId: String,
     @field:Schema(description = "Student name.", example = "Elev Normann")
@@ -217,10 +217,10 @@ data class VisitLogEntry(
 @Schema(description = "SiDE user.")
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class UserSummary(
-    @field:Schema(description = "Username.", example = "havhil")
+    @field:Schema(description = "Username.", example = "ola.larer")
     @JsonProperty("brukernavn")
     val username: String? = null,
-    @field:Schema(description = "Name.", example = "Havard Hilding")
+    @field:Schema(description = "Name.", example = "Ola Lærer")
     @JsonProperty("navn")
     val name: String? = null,
 )

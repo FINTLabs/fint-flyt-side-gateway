@@ -32,10 +32,9 @@ class SideController(
         description = "Returns the archive case id for a SiDE instance when a Flyt case exists.",
         responses = [
             ApiResponse(responseCode = "200", description = "Case status found."),
-            ApiResponse(responseCode = "401", description = "Missing or invalid bearer token.", content = [Content()]),
             ApiResponse(
-                responseCode = "403",
-                description = "Source application is not authorized.",
+                responseCode = "401",
+                description = "Missing or invalid bearer token, or a token from another client.",
                 content = [Content()],
             ),
             ApiResponse(
@@ -47,7 +46,7 @@ class SideController(
     )
     @GetMapping("{sourceApplicationInstanceId}/status")
     fun getCaseStatus(
-        @Parameter(description = "The `instans_id` the instance was sent with.", example = "19643037")
+        @Parameter(description = "The `instans_id` the instance was sent with.", example = "12345678")
         @PathVariable sourceApplicationInstanceId: String,
     ): ResponseEntity<CaseStatus> =
         caseStatusService
@@ -64,10 +63,9 @@ class SideController(
         responses = [
             ApiResponse(responseCode = "202", description = "Instance accepted for processing.", content = [Content()]),
             ApiResponse(responseCode = "400", description = "Invalid instance payload.", content = [Content()]),
-            ApiResponse(responseCode = "401", description = "Missing or invalid bearer token.", content = [Content()]),
             ApiResponse(
-                responseCode = "403",
-                description = "Source application is not authorized.",
+                responseCode = "401",
+                description = "Missing or invalid bearer token, or a token from another client.",
                 content = [Content()],
             ),
             ApiResponse(responseCode = "413", description = "Request is too large.", content = [Content()]),
