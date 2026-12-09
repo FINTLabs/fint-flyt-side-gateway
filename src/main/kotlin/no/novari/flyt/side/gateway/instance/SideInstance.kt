@@ -13,7 +13,7 @@ data class SideInstance(
     )
     @JsonProperty("instans_id")
     val instanceId: String,
-    @field:Schema(description = "Student record id in SiDE.", example = "20127")
+    @field:Schema(description = "Student record id in SiDE.", example = "1001")
     @JsonProperty("id")
     val id: Long,
     @field:Schema(description = "Student number.", example = "12345678")
@@ -77,7 +77,7 @@ data class SideDocument(
 @Schema(description = "Note on the student.")
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class Note(
-    @field:Schema(description = "Note id.", example = "4005")
+    @field:Schema(description = "Note id.", example = "2001")
     @JsonProperty("id")
     val id: Long,
     @field:Schema(description = "When the note was created.", example = "2025-08-06T21:35:37.000Z")
@@ -173,7 +173,7 @@ data class ImportantInformation(
 @Schema(description = "Marker on the student, such as boarding school.")
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class Marker(
-    @field:Schema(description = "Marker id.", example = "1019")
+    @field:Schema(description = "Marker id.", example = "3001")
     @JsonProperty("id")
     val id: Long,
     @field:Schema(description = "Marker value.", example = "internat")
@@ -196,7 +196,7 @@ data class Marker(
 @Schema(description = "Visit to the student record.")
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class VisitLogEntry(
-    @field:Schema(description = "Log entry id.", example = "13026")
+    @field:Schema(description = "Log entry id.", example = "4001")
     @JsonProperty("id")
     val id: Long,
     @field:Schema(description = "When the visit happened.", example = "2025-08-06T00:41:43.000Z")
