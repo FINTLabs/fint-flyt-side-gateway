@@ -46,7 +46,7 @@ class SideController(
     )
     @GetMapping("{sourceApplicationInstanceId}/status")
     fun getCaseStatus(
-        @Parameter(description = "The `instans_id` the instance was sent with.", example = "12345678")
+        @Parameter(description = "The `instans_id` the instance was sent with.", example = "r2d6v8")
         @PathVariable sourceApplicationInstanceId: String,
     ): ResponseEntity<CaseStatus> =
         caseStatusService

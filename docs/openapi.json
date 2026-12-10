@@ -64,7 +64,7 @@
         "parameters": [
           {
             "description": "The `instans_id` the instance was sent with.",
-            "example": 12345678,
+            "example": "r2d6v8",
             "in": "path",
             "name": "sourceApplicationInstanceId",
             "required": true,
