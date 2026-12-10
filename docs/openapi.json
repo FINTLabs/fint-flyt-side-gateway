@@ -1,0 +1,568 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "description": "External API for receiving SiDE student documentation in Flyt.",
+    "title": "Flyt SiDE Gateway API",
+    "version": "v1"
+  },
+  "tags": [
+    {
+      "description": "Receive SiDE instances and retrieve case status.",
+      "name": "Instances"
+    }
+  ],
+  "paths": {
+    "/api/side/instances": {
+      "post": {
+        "description": "Receives a SiDE instance and maps it to a Flyt instance.",
+        "operationId": "createSideInstance",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SideInstance"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Instance accepted for processing."
+          },
+          "400": {
+            "description": "Invalid instance payload."
+          },
+          "401": {
+            "description": "Missing or invalid bearer token, or a token from another client."
+          },
+          "413": {
+            "description": "Request is too large."
+          },
+          "422": {
+            "description": "Instance was rejected: validation error, or no active integration for it."
+          },
+          "500": {
+            "description": "File upload or other system error. Send the instance again later."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Submit instance",
+        "tags": [
+          "Instances"
+        ]
+      }
+    },
+    "/api/side/instances/{sourceApplicationInstanceId}/status": {
+      "get": {
+        "description": "Returns the archive case id for a SiDE instance when a Flyt case exists.",
+        "operationId": "getCaseStatus",
+        "parameters": [
+          {
+            "description": "The `instans_id` the instance was sent with.",
+            "example": "r2d6v8",
+            "in": "path",
+            "name": "sourceApplicationInstanceId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStatus"
+                }
+              }
+            },
+            "description": "Case status found."
+          },
+          "401": {
+            "description": "Missing or invalid bearer token, or a token from another client."
+          },
+          "404": {
+            "description": "No archived case: the instance is unknown, still in progress, or failed."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get case status",
+        "tags": [
+          "Instances"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CaseStatus": {
+        "type": "object",
+        "description": "Status for a source application instance.",
+        "properties": {
+          "archiveCaseId": {
+            "type": "string",
+            "description": "Archive case id for the Flyt case.",
+            "example": "2026/456"
+          }
+        },
+        "required": [
+          "archiveCaseId"
+        ]
+      },
+      "ImportantInformation": {
+        "type": "object",
+        "description": "Important information about the student.",
+        "properties": {
+          "informasjon": {
+            "type": "string",
+            "description": "Information text.",
+            "example": "test"
+          },
+          "sistOppdatert": {
+            "type": "string",
+            "description": "When the information was last updated.",
+            "example": "2025-08-06T21:35:49.000Z"
+          },
+          "sistOppdatertAv": {
+            "$ref": "#/components/schemas/UserSummary",
+            "description": "Who last updated the information."
+          },
+          "slettetDato": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When the information was deleted."
+          }
+        },
+        "required": [
+          "informasjon",
+          "sistOppdatert",
+          "sistOppdatertAv"
+        ]
+      },
+      "Marker": {
+        "type": "object",
+        "description": "Marker on the student, such as boarding school.",
+        "properties": {
+          "dato": {
+            "type": "string",
+            "description": "When the marker was set.",
+            "example": "2025-08-06T00:38:13.000Z"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Marker id.",
+            "example": 3001
+          },
+          "opprettetAv": {
+            "$ref": "#/components/schemas/UserSummary",
+            "description": "Who set the marker."
+          },
+          "slettetAv": {
+            "description": "Who deleted the marker.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "slettetDato": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When the marker was deleted."
+          },
+          "verdi": {
+            "type": "string",
+            "description": "Marker value.",
+            "example": "internat"
+          }
+        },
+        "required": [
+          "dato",
+          "id",
+          "opprettetAv",
+          "verdi"
+        ]
+      },
+      "Note": {
+        "type": "object",
+        "description": "Note on the student.",
+        "properties": {
+          "ansvarlige": {
+            "type": "array",
+            "description": "Users responsible for the note.",
+            "items": {
+              "$ref": "#/components/schemas/UserSummary"
+            }
+          },
+          "avsluttet": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When the note was closed."
+          },
+          "dato": {
+            "type": "string",
+            "description": "When the note was created.",
+            "example": "2025-08-06T21:35:37.000Z"
+          },
+          "frist": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Due date."
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Note id.",
+            "example": 2001
+          },
+          "innhold": {
+            "type": "array",
+            "description": "Note content.",
+            "items": {
+              "$ref": "#/components/schemas/NoteContent"
+            }
+          },
+          "oppdateringer": {
+            "type": "array",
+            "description": "Updates to the note.",
+            "items": {
+              "$ref": "#/components/schemas/NoteUpdate"
+            }
+          },
+          "oppdateringsfrekvens": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Update frequency."
+          },
+          "opprettetAv": {
+            "$ref": "#/components/schemas/UserSummary",
+            "description": "Who created the note."
+          },
+          "redigertAv": {
+            "description": "Who last edited the note.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redigertDato": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When the note was last edited.",
+            "example": "2025-08-07T10:00:00.000Z"
+          },
+          "roller": {
+            "type": "array",
+            "description": "Roles that can see the note.",
+            "example": [
+              "elevtjenesten",
+              "kontaktlarer"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "slettetDato": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When the note was deleted."
+          },
+          "tittel": {
+            "type": "string",
+            "description": "Title.",
+            "example": "test"
+          },
+          "type": {
+            "type": "string",
+            "description": "Note type.",
+            "example": "elev-notat"
+          }
+        },
+        "required": [
+          "dato",
+          "id",
+          "opprettetAv",
+          "tittel",
+          "type"
+        ]
+      },
+      "NoteContent": {
+        "type": "object",
+        "description": "Field in a note.",
+        "properties": {
+          "innhold": {
+            "type": "string",
+            "description": "Field text.",
+            "example": "test"
+          },
+          "verdi": {
+            "type": "string",
+            "description": "Field label.",
+            "example": "beskrivelse"
+          }
+        },
+        "required": [
+          "innhold",
+          "verdi"
+        ]
+      },
+      "NoteUpdate": {
+        "type": "object",
+        "description": "Update to a note.",
+        "properties": {
+          "dato": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When the update was made.",
+            "example": "2025-08-07T10:00:00.000Z"
+          },
+          "innhold": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Update text.",
+            "example": "oppdatert"
+          },
+          "oppdatertAv": {
+            "description": "Who made the update.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "SideDocument": {
+        "type": "object",
+        "description": "Document with Base64 content.",
+        "properties": {
+          "fil": {
+            "type": "string",
+            "description": "File content, Base64-encoded.",
+            "example": "Zm9v"
+          },
+          "filnavn": {
+            "type": "string",
+            "description": "File name.",
+            "example": "SiDE-Elev-Normann-dokumentasjon.pdf"
+          },
+          "format": {
+            "type": "string",
+            "description": "Media type of the file.",
+            "example": "application/pdf"
+          },
+          "tittel": {
+            "type": "string",
+            "description": "Document title.",
+            "example": "SiDE elevdokumentasjon for Elev Normann"
+          }
+        },
+        "required": [
+          "fil",
+          "filnavn",
+          "format",
+          "tittel"
+        ]
+      },
+      "SideInstance": {
+        "type": "object",
+        "description": "SiDE student record with one document that is mapped to a Flyt instance.",
+        "properties": {
+          "besokLogg": {
+            "type": "array",
+            "description": "Log of who visited the student record.",
+            "items": {
+              "$ref": "#/components/schemas/VisitLogEntry"
+            }
+          },
+          "dokument": {
+            "$ref": "#/components/schemas/SideDocument",
+            "description": "The document to archive."
+          },
+          "dokumenttype": {
+            "type": "string",
+            "description": "Document type.",
+            "example": "SIDE-ELEV-DOKUMENTASJON"
+          },
+          "elevnummer": {
+            "type": "string",
+            "description": "Student number.",
+            "example": "12345678"
+          },
+          "feideId": {
+            "type": "string",
+            "description": "Feide id.",
+            "example": "elev.normann"
+          },
+          "fodselsnummer": {
+            "type": "string",
+            "description": "National identity number (fødselsnummer)."
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Student record id in SiDE.",
+            "example": 1001
+          },
+          "instans_id": {
+            "type": "string",
+            "description": "SiDE instance id. Used as source application instance id in Flyt.",
+            "example": "12345678"
+          },
+          "manueltOpprettet": {
+            "type": "boolean",
+            "description": "Whether the student record was created manually.",
+            "example": false
+          },
+          "markeringer": {
+            "type": "array",
+            "description": "Markers.",
+            "items": {
+              "$ref": "#/components/schemas/Marker"
+            }
+          },
+          "navn": {
+            "type": "string",
+            "description": "Student name.",
+            "example": "Elev Normann"
+          },
+          "notater": {
+            "type": "array",
+            "description": "Notes.",
+            "items": {
+              "$ref": "#/components/schemas/Note"
+            }
+          },
+          "sistOppdatert": {
+            "type": "string",
+            "description": "When the student record was last updated.",
+            "example": "2025-09-26T11:02:24.063Z"
+          },
+          "viktigInformasjon": {
+            "type": "array",
+            "description": "Important information.",
+            "items": {
+              "$ref": "#/components/schemas/ImportantInformation"
+            }
+          }
+        },
+        "required": [
+          "dokument",
+          "dokumenttype",
+          "elevnummer",
+          "feideId",
+          "fodselsnummer",
+          "id",
+          "instans_id",
+          "manueltOpprettet",
+          "navn",
+          "sistOppdatert"
+        ]
+      },
+      "UserSummary": {
+        "type": "object",
+        "description": "SiDE user.",
+        "properties": {
+          "brukernavn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Username.",
+            "example": "ola.larer"
+          },
+          "navn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name.",
+            "example": "Ola Lærer"
+          }
+        }
+      },
+      "VisitLogEntry": {
+        "type": "object",
+        "description": "Visit to the student record.",
+        "properties": {
+          "bruker": {
+            "$ref": "#/components/schemas/UserSummary",
+            "description": "Who visited."
+          },
+          "dato": {
+            "type": "string",
+            "description": "When the visit happened.",
+            "example": "2025-08-06T00:41:43.000Z"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Log entry id.",
+            "example": 4001
+          },
+          "tilganger": {
+            "type": "array",
+            "description": "Access roles of the visitor.",
+            "example": [
+              "larer",
+              "administrator"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "bruker",
+          "dato",
+          "id"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  }
+}

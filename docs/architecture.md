@@ -82,3 +82,4 @@ C4Component
 - **SideMappingService:** maps the instance and stores the main document through the `persistFile` callback. The lists
   (notes, markers, visit log) are written as JSON strings in declaration order, as before Jackson 3.
 - **CaseStatusService:** looks up the archive case ID in history-service through the starter's `HistoryClient`.
+- **Swagger UI:** `/api/side/instances/swagger-ui`, public through the exact routes in `novari.flyt.security.public-paths`.

@@ -18,3 +18,11 @@ spring:
     output:
         ansi:
             enabled: always
+
+springdoc:
+    writer-with-order-by-keys: true
+    default-produces-media-type: application/json
+    swagger-ui:
+        path: /api/side/instances/swagger-ui
+    api-docs:
+        path: /api/side/instances/v3/api-docs
