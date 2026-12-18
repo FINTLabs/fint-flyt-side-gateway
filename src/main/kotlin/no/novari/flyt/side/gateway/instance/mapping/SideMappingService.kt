@@ -203,9 +203,7 @@ class SideMappingService : InstanceMapper<SideInstance> {
             return MediaType.parseMediaType(providedFormat)
         }
         val mediaType = MediaTypeFactory.getMediaType(document.fileName)
-        return mediaType.orElseThrow {
-            IllegalArgumentException("No media type found for fileName=${document.fileName}")
-        }
+        return mediaType.orElseThrow { UnknownMediaTypeException(document.fileName) }
     }
 
     private fun toFile(
