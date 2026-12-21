@@ -7,6 +7,7 @@ import no.novari.flyt.gateway.instance.IntgrConfClient
 import no.novari.flyt.gateway.instance.error.GlobalExceptionHandler
 import no.novari.flyt.gateway.instance.kafka.InstanceErrorEventProducerService
 import no.novari.flyt.gateway.instance.kafka.ReceivedInstanceEventProducerService
+import no.novari.flyt.gateway.instance.model.File
 import no.novari.flyt.gateway.instance.model.Integration
 import no.novari.flyt.gateway.instance.validation.InstanceValidationService
 import no.novari.flyt.security.FlytSecurityProperties
@@ -17,11 +18,13 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.mockito.kotlin.any
+import org.mockito.kotlin.argThat
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
+import org.mockito.kotlin.whenever
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter
@@ -38,6 +41,7 @@ import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean
 import org.springframework.web.client.RestClient
 import tools.jackson.module.kotlin.jsonMapper
 import tools.jackson.module.kotlin.kotlinModule
+import java.util.UUID
 
 /** The HTTP routes with gateway-starter's processor, `HistoryClient` and `GlobalExceptionHandler`. */
 class SideApiTest {
@@ -121,6 +125,16 @@ class SideApiTest {
 
         verifyNoInteractions(fileClient)
         verify(instanceErrorEventProducerService).publishInstanceValidationErrorEvent(any(), any())
+    }
+
+    @Test
+    fun `accepts Base64 with line breaks, like file-service`() {
+        val content = "Zm9v\r\nYmFy"
+        whenever(fileClient.postFile(any<File>())).thenReturn(UUID.randomUUID())
+
+        mvc.perform(instancePost(sideInstance(document().copy(fileBase64 = content)))).andExpect(status().isAccepted)
+
+        verify(fileClient).postFile(argThat<File> { base64Contents == content })
     }
 
     @Test
