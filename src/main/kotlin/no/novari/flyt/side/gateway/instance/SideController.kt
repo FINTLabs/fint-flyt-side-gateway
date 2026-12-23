@@ -42,6 +42,12 @@ class SideController(
                 description = "No archived case: the instance is unknown, still in progress, or failed.",
                 content = [Content()],
             ),
+            ApiResponse(responseCode = "500", description = "System error in the gateway.", content = [Content()]),
+            ApiResponse(
+                responseCode = "502",
+                description = "Flyt could not look up the case. Try again later.",
+                content = [Content()],
+            ),
         ],
     )
     @GetMapping("{sourceApplicationInstanceId}/status")
@@ -68,15 +74,27 @@ class SideController(
                 description = "Missing or invalid bearer token, or a token from another client.",
                 content = [Content()],
             ),
-            ApiResponse(responseCode = "413", description = "Request is too large.", content = [Content()]),
+            ApiResponse(
+                responseCode = "413",
+                description = "Request or document is too large.",
+                content = [Content()],
+            ),
             ApiResponse(
                 responseCode = "422",
-                description = "Instance was rejected: validation error, or no active integration for it.",
+                description =
+                    "Instance was rejected: validation error such as invalid Base64, an invalid `format` or an " +
+                        "unknown file extension without one, a document Flyt cannot store, or no active integration " +
+                        "for it.",
                 content = [Content()],
             ),
             ApiResponse(
                 responseCode = "500",
-                description = "File upload or other system error. Send the instance again later.",
+                description = "System error in the gateway. Send the instance again later.",
+                content = [Content()],
+            ),
+            ApiResponse(
+                responseCode = "502",
+                description = "Flyt could not store the document. Send the instance again later.",
                 content = [Content()],
             ),
         ],

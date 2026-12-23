@@ -3,6 +3,8 @@ package no.novari.flyt.side.gateway.instance
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.Valid
+import no.novari.flyt.gateway.instance.validation.constraints.ValidBase64
 
 @Schema(description = "SiDE student record with one document that is mapped to a Flyt instance.")
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -50,6 +52,7 @@ data class SideInstance(
     @JsonProperty("besokLogg")
     val visitLog: List<VisitLogEntry> = emptyList(),
     @field:Schema(description = "The document to archive.")
+    @field:Valid
     @JsonProperty("dokument")
     val document: SideDocument,
     @field:Schema(description = "Document type.", example = "SIDE-ELEV-DOKUMENTASJON")
@@ -64,12 +67,16 @@ data class SideDocument(
     @JsonProperty("filnavn")
     val fileName: String,
     @field:Schema(description = "File content, Base64-encoded.", example = "Zm9v")
+    @field:ValidBase64
     @JsonProperty("fil")
     val fileBase64: String,
     @field:Schema(description = "Document title.", example = "SiDE elevdokumentasjon for Elev Normann")
     @JsonProperty("tittel")
     val title: String,
-    @field:Schema(description = "Media type of the file.", example = "application/pdf")
+    @field:Schema(
+        description = "Media type of the file. If empty, it is taken from the file name's extension.",
+        example = "application/pdf",
+    )
     @JsonProperty("format")
     val format: String,
 )

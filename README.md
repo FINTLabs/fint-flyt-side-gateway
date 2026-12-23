@@ -9,10 +9,10 @@ SiDE (Sikker deling av elevinformasjon) is a digital tool for secure journaling 
 
 ## API
 
-| Method | Path                                                       | Description                                                                               |
-|--------|------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| `POST` | `/api/side/instances`                                      | Receives a SiDE instance. `202 Accepted` when it is processed                             |
-| `GET`  | `/api/side/instances/{sourceApplicationInstanceId}/status` | The archive case ID of an instance, from history-service. `404` if it is not archived yet |
+| Method | Path                                                       | Description                                                                                                               |
+| ------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `POST` | `/api/side/instances`                                      | Receives a SiDE instance. `202 Accepted` when it is processed, `422` for invalid data such as a bad `format` or Base64    |
+| `GET`  | `/api/side/instances/{sourceApplicationInstanceId}/status` | The archive case ID of an instance, from history-service. `404` if it is not archived yet, `502` if history-service fails |
 
 Only tokens from SiDE's NAM client are accepted (`novari.flyt.security.external`, source application
 `SIDE`). The client ID is read from `fint.flyt.side.sso.client-id`, loaded from the secret
